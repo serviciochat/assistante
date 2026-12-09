@@ -134,7 +134,7 @@ STRICT WHATSAPP & QUOTE RULE:
     }
 
     // Sirve index.html desde el repositorio en GitHub para cualquier otra ruta
-    const htmlUrl = new URL("https://raw.githubusercontent.com/serviciochat/Virtualassitante/main/index.html");
+    const htmlUrl = new URL("https://raw.githubusercontent.com/serviciochat/assistante/main/index.html");
     const htmlRes = await fetch(htmlUrl.toString());
     const htmlText = await htmlRes.text();
 
