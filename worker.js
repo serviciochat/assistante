@@ -133,8 +133,8 @@ STRICT WHATSAPP & QUOTE RULE:
       }
     }
 
-    // Sirve index.html desde el repositorio en GitHub para cualquier otra ruta
-    const htmlUrl = new URL("https://raw.githubusercontent.com/TU_USUARIO_O_REPO/main/index.html");
+    // Sirve index.html desde el repositorio nuevo en GitHub
+    const htmlUrl = new URL("https://raw.githubusercontent.com/TU_USUARIO/TU_REPO/main/index.html");
     const htmlRes = await fetch(htmlUrl.toString());
     const htmlText = await htmlRes.text();
 
@@ -144,4 +144,3 @@ STRICT WHATSAPP & QUOTE RULE:
     });
   }
 };
-          
