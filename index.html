@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Norbidata | Business Solutions & AI Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #162036;
+      --border: rgba(148, 163, 184, 0.18);
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.32);
+      --accent: #06b6d4;
+      --whatsapp: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --user-bubble: linear-gradient(135deg, #2563eb, #0284c7);
+      --bot-bubble: #131d33;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top right, #0f2347 0%, var(--bg) 55%);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .page-backdrop {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .hero-mark {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 12px 30px var(--primary-glow);
+      margin-bottom: 14px;
+    }
+
+    .page-backdrop h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .page-backdrop p {
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 380px;
+    }
+
+    .floating-widget {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .chat-window {
+      width: min(390px, calc(100vw - 32px));
+      height: min(560px, calc(100dvh - 105px));
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform-origin: bottom right;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .chat-window.closed {
+      opacity: 0;
+      transform: scale(0.92) translateY(12px);
+      pointer-events: none;
+      position: absolute;
+      bottom: 68px;
+      right: 0;
+    }
+
+    .topbar {
+      background: rgba(10, 16, 30, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-info h2 {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--whatsapp);
+      box-shadow: 0 0 8px var(--whatsapp);
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: rgba(59, 130, 246, 0.25);
+      color: #fff;
+    }
+
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .services-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(12, 19, 36, 0.7);
+      scrollbar-width: none;
+    }
+
+    .services-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .chip:active {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.2);
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      scroll-behavior: smooth;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 11px 14px;
+      border-radius: 15px;
+      font-size: 14px;
+      line-height: 1.5;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--bot-bubble);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+      color: #f1f5f9;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bubble);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+    }
+
+    .msg.error {
+      align-self: center;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 12.5px;
+      text-align: center;
+    }
+
+    .wa-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 9px;
+      padding: 9px 13px;
+      border-radius: 11px;
+      background: #16a34a;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 13px;
+      text-decoration: none;
+      box-shadow: 0 6px 14px rgba(22, 163, 74, 0.3);
+    }
+
+    .typing {
+      display: inline-flex;
+      gap: 5px;
+      align-items: center;
+      padding: 3px 2px;
+    }
+
+    .typing span {
+      width: 7px;
+      height: 7px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+
+    .typing span:nth-child(2) { animation-delay: 0.15s; }
+    .typing span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.5; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    .composer {
+      border-top: 1px solid var(--border);
+      padding: 9px 10px;
+      background: rgba(10, 16, 30, 0.94);
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    textarea {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14.5px;
+      padding: 10px 12px;
+      resize: none;
+      max-height: 100px;
+      min-height: 42px;
+      line-height: 1.35;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+    }
+
+    textarea::placeholder {
+      color: #64748b;
+    }
+
+    .send-btn {
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px var(--primary-glow);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .fab-toggle {
+      height: 54px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      box-shadow: 0 14px 32px var(--primary-glow);
+      transition: transform 0.18s ease;
+    }
+
+    .fab-toggle.hidden {
+      display: none;
+    }
+
+    .fab-toggle:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-backdrop">
+    <div class="hero-mark">N</div>
+    <h1>Norbidata</h1>
+    <p id="backdropSub">Soluciones digitales, sistemas de gestión y atención inteligente.</p>
+  </div>
+
+  <div class="floating-widget">
+    <section class="chat-window" id="chatWindow" aria-label="Ventana flotante de chat">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo-badge">N</div>
+          <div class="brand-info">
+            <h2>Norbidata</h2>
+            <div class="status-line">
+              <span class="dot"></span>
+              <span id="statusText">Asistente IA · En línea</span>
+            </div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button class="lang-btn" id="btnEs" type="button">ES</button>
+            <button class="lang-btn" id="btnEn" type="button">EN</button>
+          </div>
+          <button class="close-btn" id="closeChatBtn" type="button" aria-label="Minimizar chat">×</button>
+        </div>
+      </header>
+
+      <div class="services-strip" id="servicesStrip" aria-label="Consultas rápidas"></div>
+
+      <div class="messages" id="messages">
+        <div class="msg bot" id="welcomeMsg">Hola, soy el asistente virtual de Norbidata, ¿en qué te puedo ayudar?</div>
+      </div>
+
+      <form class="composer" id="chatForm">
+        <textarea
+          id="userInput"
+          rows="1"
+          placeholder="Escribe tu consulta aquí..."
+          autocomplete="off"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" type="submit" aria-label="Enviar mensaje">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </form>
+    </section>
+
+    <button class="fab-toggle" id="fabToggle" type="button" aria-label="Abrir o cerrar asistente">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <span id="fabLabel">Asistente Norbidata</span>
+    </button>
+  </div>
+
+  <script>
+    const uiText = {
+      es: {
+        htmlLang: "es",
+        backdropSub: "Soluciones digitales, sistemas de gestión y atención inteligente.",
+        statusText: "Asistente IA · En línea",
+        welcome: "Hola, soy el asistente virtual de Norbidata, ¿en qué te puedo ayudar?",
+        placeholder: "Escribe tu consulta aquí...",
+        fabLabel: "Asistente Norbidata",
+        waCta: "Confirmar en WhatsApp",
+        connError: "Error de conexión. Verifica tu internet e intenta nuevamente.",
+        genericError: "Ocurrió un error al responder. Intenta de nuevo.",
+        chips: [
+          { label: "Sistemas", prompt: "Cuéntame sobre los sistemas de gestión: Freelance, Negocio y Construcción." },
+          { label: "Chatbots", prompt: "¿Qué diferencia hay entre chatbot personalizado y chatbot con IA?" },
+          { label: "Páginas Web", prompt: "Quiero información sobre creación de páginas web." },
+          { label: "Traducción", prompt: "¿Cómo funciona la traducción en vivo por llamada o videollamada?" },
+          { label: "Catálogos y Tarjetas", prompt: "Información sobre catálogos digitales, logos, fotografía y tarjetas inteligentes." }
+        ]
+      },
+      en: {
+        htmlLang: "en",
+        backdropSub: "Digital solutions, management systems, and smart client support.",
+        statusText: "AI Assistant · Online",
+        welcome: "Hi, I'm Norbidata's virtual assistant. How can I help you?",
+        placeholder: "Type your question here...",
+        fabLabel: "Norbidata Assistant",
+        waCta: "Confirm on WhatsApp",
+        connError: "Connection error. Please check your internet and try again.",
+        genericError: "Something went wrong while replying. Please try again.",
+        chips: [
+          { label: "Systems", prompt: "Tell me about your management systems: Freelance, Business, and Construction." },
+          { label: "Chatbots", prompt: "What is the difference between a custom chatbot and an AI chatbot?" },
+          { label: "Websites", prompt: "I'd like info about building a modern website." },
+          { label: "Live Translation", prompt: "How does live translation on calls or video calls work?" },
+          { label: "Catalogs & Cards", prompt: "Tell me about digital catalogs, logos, product photos, and smart cards." }
+        ]
+      }
+    };
+
+    const deviceLang = (navigator.language || navigator.userLanguage || "es").toLowerCase();
+    let currentLang = deviceLang.startsWith("en") ? "en" : "es";
+
+    const chatWindow = document.getElementById("chatWindow");
+    const fabToggle = document.getElementById("fabToggle");
+    const closeChatBtn = document.getElementById("closeChatBtn");
+    const messagesEl = document.getElementById("messages");
+    const servicesStrip = document.getElementById("servicesStrip");
+    const formEl = document.getElementById("chatForm");
+    const inputEl = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const btnEs = document.getElementById("btnEs");
+    const btnEn = document.getElementById("btnEn");
+
+    const conversationHistory = [];
+    let isLoading = false;
+
+    function applyLanguage(lang) {
+      currentLang = lang === "en" ? "en" : "es";
+      const t = uiText[currentLang];
+      document.documentElement.lang = t.htmlLang;
+      document.getElementById("backdropSub").textContent = t.backdropSub;
+      document.getElementById("statusText").textContent = t.statusText;
+      inputEl.placeholder = t.placeholder;
+      document.getElementById("fabLabel").textContent = t.fabLabel;
+
+      const welcomeEl = document.getElementById("welcomeMsg");
+      if (welcomeEl && conversationHistory.length === 0) {
+        welcomeEl.textContent = t.welcome;
+      }
+
+      btnEs.classList.toggle("active", currentLang === "es");
+      btnEn.classList.toggle("active", currentLang === "en");
+
+      servicesStrip.innerHTML = "";
+      t.chips.forEach((item) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.textContent = item.label;
+        chip.addEventListener("click", () => sendMessage(item.prompt));
+        servicesStrip.appendChild(chip);
+      });
+    }
+
+    btnEs.addEventListener("click", () => applyLanguage("es"));
+    btnEn.addEventListener("click", () => applyLanguage("en"));
+
+    function toggleWindow(forceOpen) {
+      const isClosed = chatWindow.classList.contains("closed");
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : isClosed;
+      chatWindow.classList.toggle("closed", !shouldOpen);
+      fabToggle.classList.toggle("hidden", shouldOpen);
+      if (shouldOpen) {
+        setTimeout(() => {
+          scrollToBottom();
+          inputEl.focus();
+        }, 120);
+      }
+    }
+
+    fabToggle.addEventListener("click", () => toggleWindow());
+    closeChatBtn.addEventListener("click", () => toggleWindow(false));
+
+    function scrollToBottom() {
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function renderBotMessage(container, text) {
+      const cleanedText = text.replace(/\[([^\]]+)\]\s*\(/g, "$1 ");
+      const waRegex = /(https:\/\/wa\.me\/[^\s)\]]+)/gi;
+      const parts = cleanedText.split(waRegex);
+
+      parts.forEach((part) => {
+        if (!part) return;
+        if (/^https:\/\/wa\.me\//i.test(part)) {
+          const cleanUrl = part.replace(/[.,;!?)]+$/g, "");
+          const btn = document.createElement("a");
+          btn.href = cleanUrl;
+          btn.target = "_blank";
+          btn.rel = "noopener";
+          btn.className = "wa-cta-btn";
+          btn.textContent = uiText[currentLang].waCta;
+          container.appendChild(btn);
+        } else {
+          const span = document.createElement("span");
+          span.textContent = part.replace(/\(\s*$/, "").replace(/^\s*\)\.?/, "");
+          container.appendChild(span);
+        }
+      });
+    }
+
+    function addMessage(text, role) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      if (role === "bot") {
+        renderBotMessage(div, text);
+      } else {
+        div.textContent = text;
+      }
+      messagesEl.appendChild(div);
+      scrollToBottom();
+      return div;
+    }
+
+    function addTypingIndicator() {
+      const div = document.createElement("div");
+      div.className = "msg bot";
+      div.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+      messagesEl.appendChild(div);
+      scrollToBottom();
+      return div;
+    }
+
+    async function sendMessage(text) {
+      const cleanText = text.trim();
+      if (!cleanText || isLoading) return;
+
+      isLoading = true;
+      sendBtn.disabled = true;
+
+      addMessage(cleanText, "user");
+      inputEl.value = "";
+      inputEl.style.height = "42px";
+
+      const typingEl = addTypingIndicator();
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: cleanText,
+            history: conversationHistory,
+            lang: currentLang
+          })
+        });
+
+        const data = await res.json();
+        typingEl.remove();
+
+        if (!res.ok) {
+          addMessage(data.error || uiText[currentLang].genericError, "error");
+        } else {
+          const replyText = data.reply || "";
+          addMessage(replyText, "bot");
+          conversationHistory.push({ role: "user", text: cleanText });
+          conversationHistory.push({ role: "model", text: replyText });
+        }
+      } catch (err) {
+        typingEl.remove();
+        addMessage(uiText[currentLang].connError, "error");
+      } finally {
+        isLoading = false;
+        sendBtn.disabled = false;
+        inputEl.focus();
+      }
+    }
+
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendMessage(inputEl.value);
+    });
+
+    inputEl.addEventListener("input", () => {
+      inputEl.style.height = "42px";
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 100) + "px";
+    });
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage(inputEl.value);
+      }
+    });
+
+    applyLanguage(currentLang);
+  </script>
+</body>
+</html>
