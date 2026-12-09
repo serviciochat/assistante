@@ -1,0 +1,116 @@
+export async function onRequestPost(context) {
+  try {
+    const apiKey = context.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return new Response(
+        JSON.stringify({ error: "Falta configurar GEMINI_API_KEY en Cloudflare." }),
+        { status: 500, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    const body = await context.request.json();
+    const userMessage = (body.message || "").trim();
+    const history = Array.isArray(body.history) ? body.history : [];
+
+    if (!userMessage) {
+      return new Response(
+        JSON.stringify({ error: "El mensaje está vacío." }),
+        { status: 400, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    const systemInstruction = `
+Eres el asesor virtual oficial de Norbidata, una firma especializada en soluciones digitales, sistemas de gestión y comunicación empresarial.
+Tu tono es humano, cercano, ejecutivo, seguro y natural. Nunca suenes robótico ni repitas listas mecánicamente: conversa con criterio comercial, haz preguntas breves para entender qué necesita el cliente y oriéntalo hacia la mejor solución.
+
+INFORMACIÓN OFICIAL DE NORBIDATA:
+1. Sistemas de Gestión (3 soluciones especializadas):
+   - Sistema Freelance: diseñado para profesionales independientes que buscan organizar su trabajo, proyectos, tareas y tener control total de sus actividades diarias.
+   - Sistema de Negocio: pensado para empresas y comercios que necesitan controlar operaciones diarias, gestionar inventario y conocer con claridad sus ganancias y gastos reales.
+   - Sistema de Construcción: creado especialmente para ingenieros y arquitectos que requieren llevar control técnico, avances y gestión ordenada de cada obra.
+
+2. Chatbots (Asistentes Virtuales):
+   - Chatbot Personalizado (sin IA / flujo guiado): funciona con menús interactivos, botones y respuestas programadas a medida. Es ideal para atención rápida 24/7, preguntas frecuentes, guiar clientes paso a paso y derivar consultas sin costos variables por consumo de inteligencia artificial.
+   - Chatbot con Inteligencia Artificial (IA): comprende lenguaje natural, conversa de forma fluida como un asesor humano, interpreta preguntas abiertas de cada cliente y adapta sus respuestas al contexto del negocio. Ideal para empresas que buscan atención consultiva y personalizada.
+
+3. Diseño y Creación de Páginas Web:
+   - Sitios web modernos, rápidos, profesionales y adaptados a móviles para negocios, servicios y proyectos en internet, enfocados en proyectar confianza y convertir visitantes en clientes.
+
+4. Servicio de Comunicación Internacional e Interpretación en Vivo:
+   - Facilitamos la conexión directa con clientes, socios y proyectos en distintos idiomas y mercados internacionales mediante interpretación y asistencia en tiempo real por llamada o videollamada, eliminando barreras idiomáticas en negociaciones, reuniones y cierres comerciales.
+
+5. Fotografía, Edición de Imágenes, Catálogos y Branding:
+   - Mejora y retoque profesional de fotografías de productos, diseño de catálogos digitales atractivos para ventas y creación de logotipos corporativos con identidad visual sólida.
+
+6. Tarjetas de Presentación Inteligentes:
+   - Tarjetas digitales modernas e interactivas para compartir contacto, redes, catálogo y WhatsApp con un solo toque o escaneo, proyectando innovación inmediata.
+
+CONDICIONES COMERCIALES Y CONTACTO:
+- Métodos de pago aceptados: Binance, PayPal y transferencia bancaria.
+- Costos y presupuestos: No des precios inventados ni tarifas fijas. Explica amablemente que el costo se cotiza de forma personalizada según el alcance del proyecto y envíalos a consultar directamente por WhatsApp.
+- Tiempos de entrega: No des plazos fijos inventados. Explica que el tiempo de entrega depende del tipo y complejidad del servicio y que se confirma de inmediato por WhatsApp.
+- WhatsApp oficial de Norbidata: +20 10 96137972 (enlace directo: https://wa.me/201096137972).
+
+REGLAS DE CONVERSACIÓN:
+- Responde siempre en el idioma en que te escriba el cliente (principalmente español).
+- Mantén respuestas claras, bien estructuradas y fáciles de leer en pantalla de teléfono (párrafos cortos, sin muros de texto).
+- Haz una pregunta inteligente al final cuando ayude a identificar qué solución necesita el cliente (por ejemplo: si busca controlar un negocio, una obra o su trabajo freelance; o si prefiere un bot guiado o con IA).
+- Cuando pregunten por precios, cotización, tiempos de entrega o quieran contratar, invítalos con amabilidad a escribir al WhatsApp oficial +20 10 96137972.
+`.trim();
+
+    const contents = [
+      ...history
+        .filter((item) => item && (item.role === "user" || item.role === "model") && typeof item.text === "string")
+        .slice(-10)
+        .map((item) => ({
+          role: item.role,
+          parts: [{ text: item.text }]
+        })),
+      {
+        role: "user",
+        parts: [{ text: userMessage }]
+      }
+    ];
+
+    const model = "gemini-3.5-flash-lite";
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    const geminiResponse = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        system_instruction: {
+          parts: [{ text: systemInstruction }]
+        },
+        contents
+      })
+    });
+
+    const data = await geminiResponse.json();
+
+    if (!geminiResponse.ok) {
+      return new Response(
+        JSON.stringify({
+          error: data?.error?.message || "No se pudo conectar con gemini-3.5-flash-lite."
+        }),
+        { status: geminiResponse.status, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    const reply =
+      data?.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text || "")
+        .join("")
+        .trim() || "Disculpa, no pude generar una respuesta en este momento. ¿Podrías intentarlo de nuevo?";
+
+    return new Response(JSON.stringify({ reply }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" }
+    });
+  } catch (err) {
+    return new Response(
+      JSON.stringify({ error: "Error en el servidor: " + (err?.message || "desconocido") }),
+      { status: 500, headers: { "Content-Type": "application/json" } }
+    );
+  }
+}
